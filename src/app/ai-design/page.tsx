@@ -2,9 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
-  ArrowLeft,
   Clock,
   History,
   Image as ImageIcon,
@@ -68,37 +66,23 @@ export default function AIDesignPage() {
 
   return (
     <div className="min-h-screen bg-[#faf9f6]">
-      {/* Header */}
-      <header className="border-b border-stone-200 bg-white/90 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Trang chủ
-            </Link>
-            <div>
-              <h1 className="flex items-center gap-2 text-lg font-bold text-stone-900 sm:text-xl">
-                <Sparkles className="h-5 w-5 text-amber-600" />
-                Roomify AI Design Studio
-              </h1>
-              <p className="hidden text-xs text-stone-500 sm:block">
-                Tải ảnh phòng để AI phân tích hiện trạng &amp; phối combo decor
-                vừa khít ngân sách
-              </p>
-            </div>
+      {/* Main Workspace */}
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-5">
+          <div>
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-stone-900">
+              <Sparkles className="h-6 w-6 text-amber-600" />
+              Roomify AI Design Studio
+            </h1>
+            <p className="mt-1 text-sm text-stone-600">
+              Tải ảnh phòng để AI phân tích hiện trạng &amp; phối combo decor vừa
+              khít ngân sách
+            </p>
           </div>
-
-          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
             Gemini Vision + MongoDB
           </span>
         </div>
-      </header>
-
-      {/* Main Workspace */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left Column: Upload & Preferences */}
           <div className="lg:col-span-5">
