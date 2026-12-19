@@ -1,16 +1,13 @@
 import crypto from "crypto";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { formatVND } from "./format";
+
+export { formatVND };
 
 /** Merge Tailwind CSS class names safely. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
-}
-
-/** Format a numeric amount in Vietnamese Dong (e.g. `1.250.000 ₫`). */
-export function formatVND(amount: number): string {
-  const safeAmount = Number.isFinite(amount) ? Math.round(amount) : 0;
-  return `${new Intl.NumberFormat("vi-VN").format(safeAmount)} ₫`;
 }
 
 /** Hash a plaintext password using scrypt with a random 16-byte salt. */
