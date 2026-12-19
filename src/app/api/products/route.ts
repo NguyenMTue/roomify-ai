@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { FilterQuery, SortOrder, Types } from "mongoose";
+import { requireAdmin } from "@/lib/admin-auth";
 import { connectDB } from "@/lib/mongodb";
+import { serializeProduct, validateProductPayload } from "@/lib/serializers";
 import Product, { type IProduct } from "@/models/Product";
 import type { ProductDTO } from "@/types/store";
 
@@ -73,23 +75,7 @@ export async function GET(request: NextRequest) {
       .sort(sortOption)
       .lean<ProductLean[]>();
 
-    const products: ProductDTO[] = docs.map((doc) => ({
-      _id: String(doc._id),
-      name: doc.name,
-      description: doc.description ?? "",
-      category: doc.category,
-      style: doc.style,
-      price: doc.price,
-      imageUrl: doc.imageUrl,
-      stock: doc.stock,
-      attributes:
-        doc.attributes && typeof doc.attributes === "object"
-          ? doc.attributes
-          : {},
-      createdAt: doc.createdAt
-        ? new Date(doc.createdAt).toISOString()
-        : undefined,
-    }));
+    const products: ProductDTO[] = docs.map((doc) => serializeProduct(doc));
 
     return NextResponse.json(
       { products, total: products.length },
@@ -99,6 +85,43 @@ export async function GET(request: NextRequest) {
     console.error("Error in GET /api/products:", error);
     return NextResponse.json(
       { error: "Không thể tải danh sách sản phẩm lúc này." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const auth = requireAdmin(request);
+  if ("response" in auth) {
+    return auth.response;
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Dữ liệu sản phẩm không phải JSON hợp lệ." },
+      { status: 400 }
+    );
+  }
+
+  const validation = validateProductPayload(body);
+  if ("error" in validation) {
+    return NextResponse.json({ error: validation.error }, { status: 400 });
+  }
+
+  try {
+    await connectDB();
+    const created = await Product.create(validation.data);
+    return NextResponse.json(
+      { product: serializeProduct(created) },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("Error in POST /api/products:", error);
+    return NextResponse.json(
+      { error: "Không thể tạo sản phẩm mới lúc này." },
       { status: 500 }
     );
   }

@@ -1,14 +1,67 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import mongoose, { type Types } from "mongoose";
+import mongoose, { type FilterQuery, type Types } from "mongoose";
+import { requireAdmin } from "@/lib/admin-auth";
 import { connectDB } from "@/lib/mongodb";
+import { serializeOrder } from "@/lib/serializers";
 import Order, {
+  ORDER_STATUSES,
   PAYMENT_METHODS,
+  type IOrder,
   type IOrderItemSnapshot,
+  type OrderStatus,
   type PaymentMethod,
 } from "@/models/Order";
 import Product, { type IProduct } from "@/models/Product";
 import type { OrderDTO } from "@/types/store";
+
+interface OrderLean extends Omit<IOrder, "items"> {
+  _id: Types.ObjectId;
+  items: Array<{
+    productId: Types.ObjectId;
+    name: string;
+    price: number;
+    quantity: number;
+    imageUrl: string;
+  }>;
+}
+
+export async function GET(request: NextRequest) {
+  const auth = requireAdmin(request);
+  if ("response" in auth) {
+    return auth.response;
+  }
+
+  const statusParam = request.nextUrl.searchParams.get("status")?.trim() || "";
+  const filter: FilterQuery<IOrder> = {};
+
+  if (
+    statusParam &&
+    statusParam !== "ALL" &&
+    (ORDER_STATUSES as readonly string[]).includes(statusParam)
+  ) {
+    filter.status = statusParam as OrderStatus;
+  }
+
+  try {
+    await connectDB();
+    const docs = await Order.find(filter)
+      .sort({ createdAt: -1 })
+      .lean<OrderLean[]>();
+    const orders: OrderDTO[] = docs.map((doc) => serializeOrder(doc));
+
+    return NextResponse.json(
+      { orders, total: orders.length },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error in GET /api/orders:", error);
+    return NextResponse.json(
+      { error: "Không thể tải danh sách đơn hàng." },
+      { status: 500 }
+    );
+  }
+}
 
 interface OrderRequestBody {
   customerInfo?: {
@@ -227,29 +280,7 @@ export async function POST(request: NextRequest) {
       paymentMethod,
     });
 
-    const order: OrderDTO = {
-      _id: String(created._id),
-      orderCode: created.orderCode,
-      customerInfo: {
-        fullName: created.customerInfo.fullName,
-        phone: created.customerInfo.phone,
-        address: created.customerInfo.address,
-        note: created.customerInfo.note ?? "",
-      },
-      items: created.items.map((item) => ({
-        productId: String(item.productId),
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        imageUrl: item.imageUrl,
-      })),
-      totalAmount: created.totalAmount,
-      status: created.status,
-      paymentMethod: created.paymentMethod,
-      createdAt: created.createdAt
-        ? created.createdAt.toISOString()
-        : new Date().toISOString(),
-    };
+    const order: OrderDTO = serializeOrder(created);
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {
