@@ -1,0 +1,22 @@
+# Local agent & planning docs
+.agents/
+GitWorkflow.md
+PLAN.md
+
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Environment files (keep .env.example tracked)
+.env
+.env*.local
+
+# Debug & OS
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
