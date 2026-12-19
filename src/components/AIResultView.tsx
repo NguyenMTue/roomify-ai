@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   CheckCircle2,
   Lightbulb,
@@ -9,6 +10,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import { formatVND } from "@/lib/format";
 import type { AISessionDTO, CartStorageItem } from "@/types/ai";
 
@@ -17,12 +19,11 @@ interface AIResultViewProps {
   onAddCombo?: (items: CartStorageItem[]) => void;
 }
 
-const CART_STORAGE_KEY = "roomify_cart";
-
 export default function AIResultView({
   session,
   onAddCombo,
 }: AIResultViewProps) {
+  const { addCombo } = useCart();
   const [addedBanner, setAddedBanner] = useState<string>("");
 
   useEffect(() => {
@@ -54,26 +55,8 @@ export default function AIResultView({
 
     if (onAddCombo) {
       onAddCombo(comboItems);
-    } else if (typeof window !== "undefined") {
-      try {
-        const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-        const existing: CartStorageItem[] = raw ? JSON.parse(raw) : [];
-        const merged = Array.isArray(existing) ? [...existing] : [];
-
-        for (const item of comboItems) {
-          const found = merged.find((x) => x.productId === item.productId);
-          if (found) {
-            found.quantity += item.quantity;
-          } else {
-            merged.push(item);
-          }
-        }
-
-        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(merged));
-        window.dispatchEvent(new Event("roomify-cart-updated"));
-      } catch {
-        // Ignore storage quota errors cleanly
-      }
+    } else {
+      addCombo(comboItems);
     }
 
     setAddedBanner(
@@ -233,10 +216,18 @@ export default function AIResultView({
         {addedBanner && (
           <div
             role="status"
-            className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800"
+            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span>{addedBanner}</span>
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>{addedBanner}</span>
+            </span>
+            <Link
+              href="/cart"
+              className="font-semibold text-emerald-900 underline underline-offset-2 hover:text-emerald-700"
+            >
+              Xem giỏ hàng →
+            </Link>
           </div>
         )}
       </div>

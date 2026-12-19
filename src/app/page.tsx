@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Database, Layers, PackageCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Database, Layers, PackageCheck, ShoppingBag, Sparkles } from "lucide-react";
 
 const STAGE_FEATURES = [
   {
@@ -27,7 +27,7 @@ export default function HomePage() {
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-16">
       <div className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-sm font-medium text-amber-800">
         <Sparkles className="h-4 w-4" />
-        Roomify AI — Giai đoạn 2: AI Phân tích Phòng &amp; Gợi ý Combo
+        Roomify AI — Giai đoạn 3: Cửa hàng Decor, Giỏ hàng &amp; Đặt mua
       </div>
 
       <h1 className="mt-6 text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">
@@ -50,6 +50,14 @@ export default function HomePage() {
           <Sparkles className="h-4 w-4" />
           Thử ngay AI Tư vấn Phòng
           <ArrowRight className="h-4 w-4" />
+        </Link>
+
+        <Link
+          href="/products"
+          className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-semibold text-stone-800 shadow-xs transition hover:bg-stone-50"
+        >
+          <ShoppingBag className="h-4 w-4" />
+          Khám phá Cửa hàng Decor
         </Link>
       </div>
 
